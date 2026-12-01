@@ -5,6 +5,8 @@ FPS = 60
 TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
+NB_CIRCUIT = 4
+
 
 CAR_ACCELERATION = 0.05
 CAR_WIDTH = 30
@@ -14,6 +16,7 @@ CAR_HEIGHT = 50
 class GameState:
     MENU = "menu"
     RACING = "racing"
+    CIRCUIT_SELECTION = "circuit"
 
 
 # --- Couleurs UI ---
