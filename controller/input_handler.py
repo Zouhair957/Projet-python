@@ -1,8 +1,10 @@
+# Kart-Engine v2.3
 import pygame
 
 
 MAPPING = {
     pygame.K_UP:     "accelerate",
+    pygame.K_DOWN: "brake",
 }
 
 
