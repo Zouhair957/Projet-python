@@ -1,0 +1,11 @@
+# Environnements virtuels
+.venv/
+env_projet/
+venv/
+
+# Fichiers de cache Python
+__pycache__/
+*.py[cod]
+
+# Fichiers système macOS
+.DS_Store
