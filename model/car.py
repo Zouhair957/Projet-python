@@ -25,11 +25,23 @@ class Car: # /!\ J'ai modifié la classe CAR juste pour faire des ptits tests, a
         def brake(self) -> None:
             """Diminue la vitesse pour freiner ou reculer.""" 
             self.speed -= CAR_ACCELERATION
-        
+
+        def turn_left(self) -> None:
+            """Fait tourner la voiture vers la gauche."""
+            #On diminue l'angle car get_rotated_sprite utilise -self.angle
+            self.angle -= 3
+
+        def turn_right(self) -> None:
+                """Fait tourner la voiture vers la droite."""
+                self.angle += 3
 
         def update_position(self) -> None:
-            """Met à jour la position de la voiture."""
-            self.y += self.speed
+            """Met à jour la position de la voiture selon sa vitesse et son angle."""
+
+            rad = math.radians(self.angle) 
+            self.x += self.speed * math.sin(rad) 
+            # Signe moins car l'axe y descend vers le bas dans Pygame
+            self.y -= self.speed * math.cos(rad)
 
         def build_sprite(self) -> pygame.Surface:
             """Construit l'image de base de la voiture. 
