@@ -5,13 +5,25 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
-
+import json
 
 class GameView:
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.small_font = pygame.font.SysFont("Arial",18)
+        self.circuit_images = []
+        for i in range(1,5):
+            img = pygame.image.load(f"gallery/Circuit{i}.png")
+            img = pygame.transform.scale(img,(440,260))
+            self.circuit_images.append(img)
+        self.circuit_names = []
+        with open("circuits.json","r",encoding="utf-8") as fichier:
+            donnees = json.load(fichier)
+        for data in donnees:
+            self.circuit_names.append(data["name"])
+        self.circuit_rect: list[pygame.Rect] = None
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -19,6 +31,8 @@ class GameView:
             self._draw_menu(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.CIRCUIT_SELECTION:
+            self._draw_circuit_selection(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -41,14 +55,56 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
-
-        for row_idx, row in enumerate(model.circuit.grid):
-            for col_idx, tile in enumerate(row):
-                sprite = tile.get_sprite(TILE_SIZE)
-                self.screen.blit(
-                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
-
         if model.circuit is None:
             return
-        surf, rect = model.car.get_rotated_sprite()
-        self.screen.blit(surf, rect)
+
+        checkpoints = {(data["col"]-1, data["row"]-1) for data in model.circuit.checkpoint}
+        boosts = {(data["col"]-1, data["row"]-1) for data in model.circuit.boost}
+        spawn = {(data["col"]-1,data["row"]-1) for data in model.circuit.spawn}
+      
+        for row_idx, row in enumerate(model.circuit.grid):
+            for col_idx, tile in enumerate(row):
+                x,y = col_idx * TILE_SIZE, row_idx * TILE_SIZE
+                sprite = tile.get_sprite(TILE_SIZE)
+                self.screen.blit(sprite, (x,y))
+                coord = (col_idx,row_idx)
+                label = "C" if coord in checkpoints else ("B" if coord in boosts else ("D" if coord in spawn else None))
+                if label is not None:
+                    color = (0,0,0)
+                    surf = self.font.render(label,True,color)
+                    rect = surf.get_rect(center=(x+TILE_SIZE//2,y+TILE_SIZE//2))
+                    self.screen.blit(surf,rect)
+        
+        if model.car is not None:
+            surf, rect = model.car.get_rotated_sprite()
+            self.screen.blit(surf, rect)
+        if model.car2 is not None:
+            surf, rect = model.car2.get_rotated_sprite()
+            self.screen.blit(surf, rect)
+
+    def _draw_circuit_selection(self,model: GameModel) -> None:
+        title = self.font.render("Choisir un circuit", True, COLOR_ACCENT)
+        self.screen.blit(title,title.get_rect(center=(WINDOW_WIDTH//2,40)))
+
+        image_width, image_height = 440,260
+        gap_x = 40
+        step_y = image_height + 50
+
+        x1 = (WINDOW_WIDTH- (image_width *2 + gap_x))//2
+        x2 = x1 + image_width + gap_x
+        y1 = 80
+        y2 = y1 + step_y
+
+        positions = [(x1, y1), (x2, y1), (x1, y2), (x2, y2)]
+        self.circuit_rect = []
+        for i, image in enumerate(self.circuit_images):
+            x, y = positions[i]
+            selection = pygame.Rect(x - 6,y - 6, image_width + 12, image_height + 36)
+            self.circuit_rect.append(selection)
+            selected = (i == model.selected_circuit_index)
+            if selected:
+                pygame.draw.rect(self.screen, COLOR_ACCENT, selection, width=3, border_radius=8)
+            self.screen.blit(image,(x,y))
+            nom = self.circuit_names[i]
+            texte = self.small_font.render(nom, True, COLOR_ACCENT if selected else COLOR_TEXT)
+            self.screen.blit(texte, (x + image_width//2 - texte.get_width()//2 , y + image_height + 10))
