@@ -2,7 +2,7 @@ from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit, create_tile, TILE_MAPPING, circuit_from_json
 from model.tile import Tile
-from model.void_tile import VoidTile
+
 import json
 import math
 
@@ -47,7 +47,7 @@ class GameModel:
             car.update_position(tile_friction = tile.friction_factor if tile is not None else 0.9, tile_slowdown = tile.tile_slowdown if tile is not None else 0.98)
             if self.check_position(car):
                 x, y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
-                if isinstance(self.circuit.get_tile(x,y),VoidTile):
+                if isinstance(self.circuit.get_tile(x,y),TILE_MAPPING.get("V")):
                     car.respawn(car.last_checkpoint[0],car.last_checkpoint[1])
                 elif (x,y) in self.checkpoints:
                     car.last_checkpoint = (x, y)
@@ -56,15 +56,44 @@ class GameModel:
                     boost_impulse = 1.2
                     car.vx += math.cos(rad) * boost_impulse 
                     car.vy += math.sin(rad) * boost_impulse
+            self.check_border_collisions(car)
 
     def check_position(self, car: Car) -> bool:
         """La fonction vérifie si la voiture est en contact avec une case à effet"""
         if self.circuit is None:
-            return
+            return False
         
         x, y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
         tile = self.circuit.get_tile(x, y)
-        if isinstance(tile,VoidTile):
+        if isinstance(tile,TILE_MAPPING.get("V")):
             return True
         return (x, y) in self.checkpoints or (x, y) in self.boosts
 
+    def check_border_collisions(self, car: Car) -> None:
+        if self.circuit is None:
+            return 
+
+        map_width, map_height = self.circuit.pixel_width(), self.circuit.pixel_height()
+        hitbox = car.get_hitbox()
+        out_x, out_y = 0.0, 0.0
+
+        for car_x, car_y in hitbox:
+            if car_x < 0:
+                out_x = max(out_x, -car_x)
+            elif car_x >= map_width:
+                out_x = min(out_x, map_width - 1 - car_x)
+            if car_y < 0:
+                out_y = max(out_y, -car_y)
+            elif car_y >= map_height:
+                out_y = min(out_y, map_height - 1 - car_y)
+        if out_x != 0 or out_y != 0:
+            car.x += out_x
+            car.y += out_y
+
+            if out_x != 0:
+                car.vx = -car.vx *0.3
+                car.vy *= 0.85
+            if out_y != 0:
+                car.vy = -car.vy * 0.3
+                car.vx *= 0.85
+            return

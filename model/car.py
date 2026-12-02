@@ -98,3 +98,17 @@ class Car:
         """La fonction téléporte la voiture aux coordonnées x et y""" 
         self.x, self.y = x*TILE_SIZE + TILE_SIZE//2, y*TILE_SIZE + TILE_SIZE//2
         self.vx, self.vy = 0.0, 0.0    
+
+    def get_hitbox(self) -> list[tuple[float,float]] :
+        rad = math.radians(self.angle)
+        w, h = CAR_WIDTH/2, CAR_HEIGHT/2
+        corners = []
+        gaps = [(-w,-h), (w,-h), (w,h), (-w,h)] # on récupère les coordonnées
+
+        for x, y in gaps:
+            rot_x = self.x + (x*math.cos(rad) - y*math.sin(rad))
+            rot_y = self.y + (x*math.sin(rad) + y*math.cos(rad))
+            corners.append((rot_x, rot_y))
+        
+        return corners
+        
