@@ -1,4 +1,4 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, TILE_SIZE
+from constants import GameState, TILE_SIZE, CAR_HEIGHT, CAR_WIDTH
 from model.car import Car
 from model.circuit import Circuit, create_tile, TILE_MAPPING, circuit_from_json
 from model.tile import Tile
@@ -57,6 +57,7 @@ class GameModel:
                     car.vx += math.cos(rad) * boost_impulse 
                     car.vy += math.sin(rad) * boost_impulse
             self.check_border_collisions(car)
+            self.check_car_collisions()
 
     def check_position(self, car: Car) -> bool:
         """La fonction vérifie si la voiture est en contact avec une case à effet"""
@@ -97,3 +98,45 @@ class GameModel:
                 car.vy = -car.vy * 0.3
                 car.vx *= 0.85
             return
+
+    def check_car_collisions(self) -> None:
+        if not self.cars or len(self.cars) < 2:
+            return
+        radius = min(CAR_WIDTH, CAR_HEIGHT) / 2
+        min_distance = radius * 2 
+        bounce = 0.5 #rebond en cas de collision
+
+        for i, first_car in enumerate(self.cars):
+            for other_car in self.cars[i + 1 :]: # on teste les voitures suivantes
+                dx = other_car.x - first_car.x
+                dy = other_car.y - first_car.y
+                distance = math.hypot(dx, dy)
+
+                if distance == 0 or distance >= min_distance:
+                    continue
+
+                # Vecteur normal allant de first_car vers other_car
+                normal_x = dx / distance
+                normal_y = dy / distance
+
+                #on repousse les voitures
+                collision = (min_distance - distance) / 2
+                first_car.x -= normal_x * collision
+                first_car.y -= normal_y * collision
+                other_car.x += normal_x * collision
+                other_car.y += normal_x * collision
+
+                #calcul de la différence de vitesse pour un rebond réaliste 
+                speed_x = other_car.vx - first_car.vx
+                speed_y = other_car.vy - first_car.vy 
+                vitesse_prox = speed_x * normal_x + speed_y * normal_y
+                #si les voitures sont déjà en éloignement, on fait rien
+                if vitesse_prox >= 0:
+                    continue
+                impulse = -(1+bounce) * vitesse_prox / 2
+                first_car.vx -= impulse * normal_x
+                first_car.vy -= impulse * normal_y
+                other_car.vx += impulse * normal_x
+                other_car.vy += impulse * normal_y
+                 
+                
