@@ -4,6 +4,7 @@ from model.circuit import Circuit, create_tile, TILE_MAPPING, circuit_from_json
 from model.tile import Tile
 from model.void_tile import VoidTile
 import json
+import math
 
 class GameModel:
 
@@ -49,8 +50,10 @@ class GameModel:
                 elif (x,y) in self.checkpoints:
                     car.last_checkpoint = (x, y)
                 elif (x,y) in self.boosts:
-                    car.speed += 10 # A modifier (accélération progressive puis décélération progressive)
-            
+                    rad = math.radians(car.angle - 90)
+                    boost_impulse = 1.2
+                    car.vx += math.cos(rad) * boost_impulse 
+                    car.vy += math.sin(rad) * boost_impulse
 
     def check_position(self, car: Car) -> bool:
         """La fonction vérifie si la voiture est en contact avec une case à effet"""
