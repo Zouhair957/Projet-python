@@ -72,7 +72,7 @@ class GameController:
             return
 
         p1_input = self.input_handler.get_inputs()
-        car = self.model.car
+        car = self.model.cars[0]
         self.apply_input(car, p1_input)
         self.model.update()
 

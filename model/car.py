@@ -17,8 +17,8 @@ class Car: # /!\ J'ai modifié la classe CAR juste pour faire des ptits tests, a
             self.angle: float = angle 
             self.color = color
             self.sprite = self.build_sprite()
+            self.last_checkpoint: tuple[int,int] = None
             
-
         def accelerate(self) -> None:
             """Augmente la vitesse de la voiture, sans dépasser la vitesse maximum."""
             self.speed = min(self.speed + CAR_ACCELERATION, CAR_MAX_SPEED)
@@ -83,3 +83,9 @@ class Car: # /!\ J'ai modifié la classe CAR juste pour faire des ptits tests, a
             rotated = pygame.transform.rotate(self.sprite, -self.angle)
             rect = rotated.get_rect(center=(int(self.x), int(self.y)))
             return rotated, rect
+
+        def respawn(self, x: int,y: int) -> None:
+            """La fonction téléporte la voiture aux coordonnées x et y""" 
+            self.x, self.y = x*TILE_SIZE + TILE_SIZE//2, y*TILE_SIZE + TILE_SIZE//2
+            self.speed = 0.0
+        
