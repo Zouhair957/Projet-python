@@ -43,7 +43,7 @@ class Car:
         """Fait tourner la voiture vers la droite."""
         self.angle += 3
 
-    def update_position(self,tile_friction: float = 0.9) -> None: 
+    def update_position(self,tile_friction: float = 0.9, tile_slowdown: float = 0.98) -> None: 
         """Met à jour la position de la voiture selon sa vitesse et son angle, applique les frottement."""
 
         rad = math.radians(self.angle - 90) 
@@ -52,7 +52,7 @@ class Car:
         forward_speed = self.vx * math.cos(rad) + self.vy * math.sin(rad)
         lateral_speed = self.vx * (-math.sin(rad)) + self.vy * math.cos(rad) # on inverse pour les côtés
         lateral_speed *= tile_friction # en prévision du dérapage (a améliorer avec turn_left / turn_right et le update)
-        forward_speed *= 0.98 # ralentissement progressif naturel si on accélère pas
+        forward_speed *= tile_slowdown # ralentissement progressif naturel si on accélère pas
 
         # Update du vecteur vitesse et de la position
         self.vx = math.cos(rad) * forward_speed - math.sin(rad) * lateral_speed # on est auto ralenti par la direction opposé

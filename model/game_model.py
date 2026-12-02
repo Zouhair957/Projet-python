@@ -42,7 +42,9 @@ class GameModel:
         if self.state != GameState.RACING or self.circuit is None or not self.cars:
             return
         for car in self.cars:
-            car.update_position()
+            tile_x, tile_y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
+            tile = self.circuit.get_tile(tile_x, tile_y)
+            car.update_position(tile_friction = tile.friction_factor if tile is not None else 0.9, tile_slowdown = tile.tile_slowdown if tile is not None else 0.98)
             if self.check_position(car):
                 x, y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
                 if isinstance(self.circuit.get_tile(x,y),VoidTile):

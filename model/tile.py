@@ -4,11 +4,12 @@ from constants import TILE_SIZE
 
 class Tile:
 
-    def __init__(self, col: int, row: int,friction_factor:float = 1.0, color : tuple[int,int,int] = (80,80,90)):
+    def __init__(self, col: int, row: int,friction_factor:float = 1.0, tile_slowdown: float = 1.0, color : tuple[int,int,int] = (80,80,90)):
         self.col = col
         self.row = row
         self.sprite: pygame.Surface | None = None
         self.friction_factor:float = friction_factor
+        self.tile_slowdown:float = tile_slowdown
         self.color = color
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
