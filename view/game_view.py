@@ -18,6 +18,7 @@ class GameView:
             img = pygame.image.load(f"gallery/Circuit{i}.png")
             img = pygame.transform.scale(img,(440,260))
             self.circuit_images.append(img)
+    
         self.circuit_names = []
         with open("circuits.json","r",encoding="utf-8") as fichier:
             donnees = json.load(fichier)
@@ -57,17 +58,18 @@ class GameView:
     def _draw_racing(self, model: GameModel) -> None:
         if model.circuit is None:
             return
-
+        
+        #On vient récupérer les données du json, -1 pour l'adaptation d'indice.
         checkpoints = {(data["col"]-1, data["row"]-1) for data in model.circuit.checkpoint}
         boosts = {(data["col"]-1, data["row"]-1) for data in model.circuit.boost}
         spawn = {(data["col"]-1,data["row"]-1) for data in model.circuit.spawn}
       
-        for row_idx, row in enumerate(model.circuit.grid):
-            for col_idx, tile in enumerate(row):
-                x,y = col_idx * TILE_SIZE, row_idx * TILE_SIZE
+        for row_index, row in enumerate(model.circuit.grid):
+            for col_index, tile in enumerate(row):
+                x,y = col_index * TILE_SIZE, row_index * TILE_SIZE
                 sprite = tile.get_sprite(TILE_SIZE)
                 self.screen.blit(sprite, (x,y))
-                coord = (col_idx,row_idx)
+                coord = (col_index,row_index)
                 label = "C" if coord in checkpoints else ("B" if coord in boosts else ("D" if coord in spawn else None))
                 if label is not None:
                     color = (0,0,0)
@@ -75,13 +77,14 @@ class GameView:
                     rect = surf.get_rect(center=(x+TILE_SIZE//2,y+TILE_SIZE//2))
                     self.screen.blit(surf,rect)
         
-        if model.car is not None:
-            surf, rect = model.car.get_rotated_sprite()
-            self.screen.blit(surf, rect)
-        if model.car2 is not None:
-            surf, rect = model.car2.get_rotated_sprite()
-            self.screen.blit(surf, rect)
-
+        
+        # A modifier quand les voitures seront faites (le modèle présent est fictif)
+        for car in model.cars:
+            if car is not None:
+                surf, rect = car.get_rotated_sprite()
+                self.screen.blit(surf, rect)
+                
+            
     def _draw_circuit_selection(self,model: GameModel) -> None:
         title = self.font.render("Choisir un circuit", True, COLOR_ACCENT)
         self.screen.blit(title,title.get_rect(center=(WINDOW_WIDTH//2,40)))
