@@ -6,7 +6,7 @@ from constants import (
 )
 from model.game_model import GameModel
 from view.game_view import GameView
-from controller.input_handler import InputHandler
+from controller.input_handler import InputHandler, MAPPING_P1, MAPPING_P2
 
 
 class GameController:
@@ -68,13 +68,28 @@ class GameController:
         
         
     def update(self) -> None:
-        if self.model.state != GameState.RACING:
+        """Met à jour les commandes des joueurs et l'état du modèle."""
+
+        # On ne lit les commandes de conduite que pendant la course
+        if self.model.state != GameState.RACING or not self.model.cars:
             return
 
-        p1_input = self.input_handler.get_inputs()
+        # Associe le mapping P1 à la voiture 1 et le mapping P2 à la voiture 2
+        mappings = [MAPPING_P1, MAPPING_P2]
+
+        # zip() associe chaque voiture à son mapping :
+        # 1er tour ->; (voiture 1, MAPPING\_P1)
+        # 2e tour ->t; (voiture 2, MAPPING\_P2)
+        for car, mapping in zip(self.model.cars, mappings):
+            player_input = self.input_handler.get_inputs(mapping)
+            self.apply_input(car, player_input)
+
+        self.model.update()
+
+    """ p1_input = self.input_handler.get_inputs()
         car = self.model.cars[0]
         self.apply_input(car, p1_input)
-        self.model.update()
+        self.model.update()"""
 
     def apply_input(self, car, player_input) -> None:
         if player_input['accelerate']:
