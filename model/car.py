@@ -1,7 +1,8 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION,CAR_MAX_REVERSE, CAR_MAX_SPEED,
+    AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
 
 
@@ -19,12 +20,13 @@ class Car: # /!\ J'ai modifié la classe CAR juste pour faire des ptits tests, a
             
 
         def accelerate(self) -> None:
-            """Augmente la vitesse de la voiture."""
-            self.speed += CAR_ACCELERATION
+            """Augmente la vitesse de la voiture, sans dépasser la vitesse maximum."""
+            self.speed = min(self.speed + CAR_ACCELERATION, CAR_MAX_SPEED)
 
         def brake(self) -> None:
             """Diminue la vitesse pour freiner ou reculer.""" 
-            self.speed -= CAR_ACCELERATION
+            # Limite la vitesse en marche arrière
+            self.speed = max(self.speed - CAR_ACCELERATION, CAR_MAX_REVERSE)
 
         def turn_left(self) -> None:
             """Fait tourner la voiture vers la gauche."""
@@ -36,12 +38,18 @@ class Car: # /!\ J'ai modifié la classe CAR juste pour faire des ptits tests, a
                 self.angle += 3
 
         def update_position(self) -> None:
-            """Met à jour la position de la voiture selon sa vitesse et son angle."""
+            """Met à jour la position de la voiture selon sa vitesse et son angle, applique les frottement."""
 
             rad = math.radians(self.angle) 
             self.x += self.speed * math.sin(rad) 
             # Signe moins car l'axe y descend vers le bas dans Pygame
             self.y -= self.speed * math.cos(rad)
+
+            # Frottement de l'air
+            self.speed *= AIR_FRICTION
+            # Evite que la voiture continue de glisser très lentement à l'infini
+            if abs(self.speed) < 0.01:
+                 self.speed = 0.0
 
         def build_sprite(self) -> pygame.Surface:
             """Construit l'image de base de la voiture. 
