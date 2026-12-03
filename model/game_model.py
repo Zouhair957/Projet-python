@@ -15,8 +15,14 @@ class GameModel:
         self.cars : list[Car] | None = None
 
         self.checkpoints: set[tuple[int,int]] = set()
+        self.checkpoints_list: list[tuple[int,int]] = []
         self.boosts: set[tuple[int,int]] = set()
         self.spawn: list[tuple[int,int,float]] = []
+        self.finish_lines: set[tuple[int,int]] = set()
+        self.lap: int | None = None
+        self.winner: int | None = None # 1 ou 0 selon le joueur (1 ou 2)
+        
+
 
     def load_circuit(self, choice: int) -> None:
         with open("circuits.json","r",encoding="utf-8") as fichier:
@@ -24,40 +30,59 @@ class GameModel:
         for data in donnees:
             if data.get("id") == choice:
                 self.circuit = circuit_from_json(data)
-                self.checkpoints = {(c["col"] - 1, c["row"] - 1) for c in (self.circuit.checkpoint or [])}
+                self.checkpoints_list = [(c["col"] - 1, c["row"] - 1) for c in (self.circuit.checkpoint or [])]
+                self.checkpoints = set(self.checkpoints_list)
                 self.boosts = {(b["col"] - 1, b["row"] - 1) for b in (self.circuit.boost or [])}
                 self.spawn = [(data["col"]-1, data["row"]-1,data["angle"]) for data in self.circuit.spawn]
-                if self.cars:
-                    for i,car in enumerate(self.cars):
-                        car.last_checkpoint = (self.spawn[i][0], self.spawn[i][1])
-                break # economie de temps
-    
+                self.lap = data.get("lap")
+                self.finish_lines = {(c, r) for c, r, _ in self.spawn}
+                self.winner = None
+
     def spawn_car(self) -> None:
         colors = [(255, 0, 0),(0, 0, 255)]
         self.cars = [Car(col, row, angle, colors[i % len(colors)]) for i, (col, row, angle) in enumerate(self.spawn)]
         for i, car in enumerate(self.cars):
             car.last_checkpoint = (self.spawn[i][0], self.spawn[i][1])
-    
+
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None or not self.cars:
             return
-        for car in self.cars:
+        for i, car in enumerate(self.cars):
             tile_x, tile_y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
             tile = self.circuit.get_tile(tile_x, tile_y)
             car.update_position(tile_friction = tile.friction_factor if tile is not None else 0.9, tile_slowdown = tile.tile_slowdown if tile is not None else 0.98)
+            x, y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
+            if (x, y) not in self.finish_lines:
+                car.spawn_left = True
             if self.check_position(car):
                 x, y = int(car.x//TILE_SIZE), int(car.y//TILE_SIZE)
+               
                 if isinstance(self.circuit.get_tile(x,y),TILE_MAPPING.get("V")):
                     car.respawn(car.last_checkpoint[0],car.last_checkpoint[1])
+
                 elif (x,y) in self.checkpoints:
                     car.last_checkpoint = (x, y)
+                    car.checkpoints.add((x, y))
+
                 elif (x,y) in self.boosts:
                     rad = math.radians(car.angle - 90)
                     boost_impulse = 1.2
                     car.vx += math.cos(rad) * boost_impulse 
                     car.vy += math.sin(rad) * boost_impulse
+
+                elif (x,y) in self.finish_lines and car.spawn_left:
+                    if self.checkpoint_valid(car):
+                        car.current_lap +=1
+                        car.checkpoints.clear() # on reset la liste des checkpoints
+                        car.spawn_left = False
+                        car.last_checkpoint = (x, y)
+                        print(self.lap, car.current_lap)
+                        if self.lap is not None and car.current_lap >= self.lap:
+                            self.winner = i
+                            self.state = GameState.VICTORY
+                            return
             self.check_border_collisions(car)
-            self.check_car_collisions()
+        self.check_car_collisions()
 
     def check_position(self, car: Car) -> bool:
         """La fonction vérifie si la voiture est en contact avec une case à effet"""
@@ -68,8 +93,8 @@ class GameModel:
         tile = self.circuit.get_tile(x, y)
         if isinstance(tile,TILE_MAPPING.get("V")):
             return True
-        return (x, y) in self.checkpoints or (x, y) in self.boosts
-
+        return (x, y) in self.checkpoints or (x, y) in self.boosts or (x, y) in self.finish_lines
+    
     def check_border_collisions(self, car: Car) -> None:
         if self.circuit is None:
             return 
@@ -124,7 +149,7 @@ class GameModel:
                 first_car.x -= normal_x * collision
                 first_car.y -= normal_y * collision
                 other_car.x += normal_x * collision
-                other_car.y += normal_x * collision
+                other_car.y += normal_y * collision
 
                 #calcul de la différence de vitesse pour un rebond réaliste 
                 speed_x = other_car.vx - first_car.vx
@@ -139,4 +164,19 @@ class GameModel:
                 other_car.vx += impulse * normal_x
                 other_car.vy += impulse * normal_y
                  
-                
+    def checkpoint_valid(self, car: Car) -> bool:
+        """Valide un seul des deux checkpoints si on a un checkpoint ligne/colonne."""
+        i = 0
+        while i < len(self.checkpoints_list):
+            current = self.checkpoints_list[i]
+            if i + 1 < len(self.checkpoints_list):
+                next = self.checkpoints_list[i + 1]
+                if abs(current[0] - next[0]) + abs(current[1] - next[1]) == 1:
+                    if current not in car.checkpoints and next not in car.checkpoints:
+                        return False
+                    i += 2
+                    continue
+            if current not in car.checkpoints:
+                return False
+            i += 1
+        return True

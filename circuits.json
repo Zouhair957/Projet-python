@@ -17,8 +17,8 @@
             "DGRRRRRRRRRRRRGD"
         ],
     "lap":5,
-    "checkpoint":[],
-    "boost":[{"col":8,"row":1},{"col":8,"row":2}]
+    "checkpoint":[{"col":8,"row":1},{"col":8,"row":2}],
+    "boost":[{"col":9,"row":1},{"col":9,"row":2}]
 },
 {   
     "id":2,
@@ -59,7 +59,7 @@
             "GGGDDDDDDDDDDGGG"
         ],
     "lap":3,
-    "checkpoint":[],
+    "checkpoint":[{"col":7, "row":12},{"col":7, "row":11}],
     "boost":[{"col":3,"row":3},{"col":14,"row":3},{"col":3,"row":10},{"col":14,"row":10}]
 },
 {

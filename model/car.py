@@ -2,12 +2,9 @@ import pygame
 import math
 from constants import (
     CAR_ACCELERATION,CAR_MAX_REVERSE, CAR_MAX_SPEED,
-    AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE,DRIFT_THRESHOLD,GRIP_SCALE,
 )
-# Facteur global d'adhérence appliqué à tous les terrains
-GRIP_SCALE = 0.87
-# Vitesse latérale à partir de laquelle la voiture est considérée en dérapage
-DRIFT_THRESHOLD = 0.5
+
 
 class Car: 
     """Représente une voiture sur le circuit."""
@@ -23,9 +20,11 @@ class Car:
         self.color = color
         self.sprite = self.build_sprite()
         self.last_checkpoint: tuple[int,int] = None
-
+        self.checkpoints: set[tuple[int,int]] = set()
         # Indique si la voiture est en train de déraper
         self.is_drifting: bool = False
+        self.spawn_left: bool = False
+        self.current_lap: int = 0
 
     def accelerate(self) -> None:
         """Augmente la vitesse de la voiture"""
@@ -44,14 +43,12 @@ class Car:
         """Fait tourner la voiture vers la gauche."""
         #On diminue l'angle car get_rotated_sprite utilise -self.angle
         self.angle -= 3
-
     def turn_right(self) -> None:
         """Fait tourner la voiture vers la droite."""
         self.angle += 3
 
     def update_position(self,tile_friction: float = 0.9, tile_slowdown: float = 0.98) -> None: 
         """Met à jour la position de la voiture selon sa vitesse et son angle, applique les frottement."""
-
         rad = math.radians(self.angle - 90) 
 
         # Frottement réalistes / le signe - présent car l'axe y est orienté vers le bas dans pygame
@@ -63,7 +60,7 @@ class Car:
 
         
         # Applique GRIP_SCALE au coefficient du terrain avant de réduire la glissade latérale
-        effective_lateral_friction = min(1.0, tile_friction * GRIP_SCALE)
+        effective_lateral_friction = min(1.0, tile_friction * GRIP_SCALE) 
         lateral_speed *= effective_lateral_friction
         forward_speed *= tile_slowdown # ralentissement progressif naturel si on accélère pas
 
@@ -130,4 +127,3 @@ class Car:
             corners.append((rot_x, rot_y))
         
         return corners
-        

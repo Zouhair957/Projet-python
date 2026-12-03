@@ -34,6 +34,8 @@ class GameView:
             self._draw_racing(model)
         elif model.state == GameState.CIRCUIT_SELECTION:
             self._draw_circuit_selection(model)
+        elif model.state == GameState.VICTORY:
+            self._draw_victory(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -70,7 +72,7 @@ class GameView:
                 sprite = tile.get_sprite(TILE_SIZE)
                 self.screen.blit(sprite, (x,y))
                 coord = (col_index,row_index)
-                label = "C" if coord in checkpoints else ("B" if coord in boosts else ("D" if coord in spawn else None))
+                label = "C" if coord in checkpoints else ("B" if coord in boosts else ("L" if coord in spawn else None))
                 if label is not None:
                     color = (0,0,0)
                     surf = self.font.render(label,True,color)
@@ -78,7 +80,7 @@ class GameView:
                     self.screen.blit(surf,rect)
         
         
-        # A modifier quand les voitures seront faites (le modèle présent est fictif)
+      
         for car in model.cars:
             if car is not None:
                 surf, rect = car.get_rotated_sprite()
@@ -111,3 +113,22 @@ class GameView:
             nom = self.circuit_names[i]
             texte = self.small_font.render(nom, True, COLOR_ACCENT if selected else COLOR_TEXT)
             self.screen.blit(texte, (x + image_width//2 - texte.get_width()//2 , y + image_height + 10))
+
+    def _draw_victory(self, model: GameModel) -> None:
+        title = self.font.render(f"VICTOIRE JOUEUR {model.winner + 1}", True, COLOR_ACCENT)
+        self.screen.blit(title,title.get_rect(center=(WINDOW_WIDTH//2,40)))
+        cx = WINDOW_WIDTH // 2
+
+        options = [("RECOMMENCER (R)", GameState.RACING),
+                   ("CHANGER DE CIRCUIT (C)", GameState.CIRCUIT_SELECTION),
+                    ("RETOUR AU MENU (ENTREE)", GameState.MENU)]
+
+        for i, (label, _) in enumerate(options):
+            y = 320 + i * 80
+            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                                rect, 2, border_radius=8)
+            text_surf = self.font.render(
+                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
+            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
