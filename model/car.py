@@ -4,7 +4,10 @@ from constants import (
     CAR_ACCELERATION,CAR_MAX_REVERSE, CAR_MAX_SPEED,
     AIR_FRICTION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
-
+# Facteur global d'adhérence appliqué à tous les terrains
+GRIP_SCALE = 0.87
+# Vitesse latérale à partir de laquelle la voiture est considérée en dérapage
+DRIFT_THRESHOLD = 0.5
 
 class Car: 
     """Représente une voiture sur le circuit."""
@@ -20,6 +23,9 @@ class Car:
         self.color = color
         self.sprite = self.build_sprite()
         self.last_checkpoint: tuple[int,int] = None
+
+        # Indique si la voiture est en train de déraper
+        self.is_drifting: bool = False
 
     def accelerate(self) -> None:
         """Augmente la vitesse de la voiture"""
@@ -51,12 +57,25 @@ class Car:
         # Frottement réalistes / le signe - présent car l'axe y est orienté vers le bas dans pygame
         forward_speed = self.vx * math.cos(rad) + self.vy * math.sin(rad)
         lateral_speed = self.vx * (-math.sin(rad)) + self.vy * math.cos(rad) # on inverse pour les côtés
-        lateral_speed *= tile_friction # en prévision du dérapage (a améliorer avec turn_left / turn_right et le update)
+
+        # Détecte si la voiture dérape (vitesse latérale supérieure au seuil)
+        self.is_drifting = abs(lateral_speed) > DRIFT_THRESHOLD
+
+        
+        # Applique GRIP_SCALE au coefficient du terrain avant de réduire la glissade latérale
+        effective_lateral_friction = min(1.0, tile_friction * GRIP_SCALE)
+        lateral_speed *= effective_lateral_friction
         forward_speed *= tile_slowdown # ralentissement progressif naturel si on accélère pas
 
         # Update du vecteur vitesse et de la position
         self.vx = math.cos(rad) * forward_speed - math.sin(rad) * lateral_speed # on est auto ralenti par la direction opposé
         self.vy = math.sin(rad) * forward_speed + math.cos(rad) * lateral_speed # same
+
+        # Coupe les vitesses très faibles pour permettre un arrêt complet
+        if abs(self.vx) < 0.01:
+            self.vx = 0.0
+        if abs(self.vy) < 0.01:
+            self.vy = 0.0
 
         self.x += self.vx
         self.y += self.vy
