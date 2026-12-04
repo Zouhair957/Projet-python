@@ -20,6 +20,7 @@ class GameController:
         self.running = True
 
     def run(self) -> None:
+        """Exécute la boucle principale du jeu à fréquence fixe (60 FPS)"""
         while self.running:
             self.handle_events()
             self.update()
@@ -27,6 +28,7 @@ class GameController:
             self.clock.tick(FPS)
 
     def handle_events(self) -> None:
+        """Récupère et distribue les événements Pygame."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.quit()
@@ -35,7 +37,13 @@ class GameController:
                 self.handle_keydown(event.key)
 
     def handle_keydown(self, key: int) -> None:
+        """Gère l'appui sur une touche selon l'état courant du jeu.
 
+        Parameters
+        ----------
+        key : int
+            Code de la touche Pygame enfoncée.
+        """
         state = self.model.state
 
         if state == GameState.MENU:
@@ -46,13 +54,28 @@ class GameController:
             self.handle_victory(key)
 
     def handle_menu_key(self, key: int) -> None:
+        """Gère les raccourcis clavier sur l'écran du menu principal.
+
+        Parameters
+        ----------
+        key : int
+            Code de la touche Pygame enfoncée.
+        """
         if key == pygame.K_RETURN:
             self.model.state = GameState.CIRCUIT_SELECTION
         elif key == pygame.K_ESCAPE:
             self.quit()
 
     def handle_circuit_selection(self, key:int) -> None:
+        """Gère la navigation et la validation sur l'écran de sélection de circuit.
+
+        Parameters
+        ----------
+        key : int
+            Code de la touche Pygame enfoncée.
+        """
         index = self.model.selected_circuit_index
+        #Navigation dans la grille 2x2 des circuits
         if key == pygame.K_RIGHT:
             self.model.selected_circuit_index = (index + 1) % 4
         elif key == pygame.K_LEFT:
@@ -62,6 +85,7 @@ class GameController:
         elif key == pygame.K_DOWN:
             self.model.selected_circuit_index = (index - 2) % 4
         elif key == pygame.K_RETURN:
+            # Chargement du circuit sélectionné
             self.model.load_circuit(index + 1)
             self.model.spawn_car()
             self.model.state = GameState.RACING
@@ -69,6 +93,13 @@ class GameController:
             self.model.state = GameState.MENU
 
     def handle_victory(self, key:int) -> None:
+        """Gère les options de navigation sur l'écran de fin de course.
+
+        Parameters
+        ----------
+        key : int
+            Code de la touche Pygame enfoncée.
+        """
         if key == pygame.K_r:
             self.model.spawn_car()
             self.model.state = GameState.RACING
@@ -96,12 +127,16 @@ class GameController:
 
         self.model.update()
 
-    """ p1_input = self.input_handler.get_inputs()
-        car = self.model.cars[0]
-        self.apply_input(car, p1_input)
-        self.model.update()"""
-
     def apply_input(self, car, player_input) -> None:
+        """Applique les actions d'un joueur à sa voiture.
+
+        Parameters
+        ----------
+        car : Car
+            Instance de la voiture.
+        player_input : dict[str, bool]
+            Dictionnaire des actions pour le joueur.
+        """
         if player_input['accelerate']:
             car.accelerate()
         if player_input["brake"]:
@@ -112,9 +147,11 @@ class GameController:
             car.turn_right()
 
     def render(self) -> None:
+        """Déclenche le rendu graphique de l'état actuel du modèle."""
         self.view.draw(self.model)
 
     def quit(self) -> None:
+        """Arrête la boucle de jeu, ferme Pygame et quitte le programme."""
         self.running = False
         pygame.quit()
         sys.exit()

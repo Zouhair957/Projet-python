@@ -25,6 +25,13 @@ class GameModel:
 
 
     def load_circuit(self, choice: int) -> None:
+        """Charge un circuit depuis le fichier JSON selon son identifiant.
+
+        Parameters
+        ----------
+        choice : int
+            Identifiant numérique du circuit à charger.
+        """
         with open("circuits.json","r",encoding="utf-8") as fichier:
             donnees = json.load(fichier)
         for data in donnees:
@@ -39,12 +46,14 @@ class GameModel:
                 self.winner = None
 
     def spawn_car(self) -> None:
+        """Instancie les voitures des joueurs sur leurs emplacements de départ respectifs."""
         colors = [(255, 0, 0),(0, 0, 255)]
         self.cars = [Car(col, row, angle, colors[i % len(colors)]) for i, (col, row, angle) in enumerate(self.spawn)]
         for i, car in enumerate(self.cars):
             car.last_checkpoint = (self.spawn[i][0], self.spawn[i][1])
 
     def update(self) -> None:
+        """Met à jour la physique des voitures, les interactions avec la piste et les tours."""
         if self.state != GameState.RACING or self.circuit is None or not self.cars:
             return
         for i, car in enumerate(self.cars):
@@ -85,7 +94,18 @@ class GameModel:
         self.check_car_collisions()
 
     def check_position(self, car: Car) -> bool:
-        """La fonction vérifie si la voiture est en contact avec une case à effet"""
+        """Vérifie si la voiture se trouve sur une case déclenchant un effet spécial.
+
+        Parameters
+        ----------
+        car : Car
+            Instance de la voiture à tester.
+
+        Returns
+        -------
+        bool
+            True si la case est du vide, un checkpoint, un boost ou la ligne d'arrivée, False sinon.
+        """
         if self.circuit is None:
             return False
         
@@ -96,6 +116,13 @@ class GameModel:
         return (x, y) in self.checkpoints or (x, y) in self.boosts or (x, y) in self.finish_lines
     
     def check_border_collisions(self, car: Car) -> None:
+        """Empêche la voiture de sortir des limites de la fenêtre et applique un rebond.
+
+        Parameters
+        ----------
+        car : Car
+            Instance de la voiture dont on vérifie les collisions avec les bords.
+        """
         if self.circuit is None:
             return 
 
@@ -125,6 +152,7 @@ class GameModel:
             return
 
     def check_car_collisions(self) -> None:
+        """Détecte et résout les collisions élastiques entre les voitures en course."""
         if not self.cars or len(self.cars) < 2:
             return
         radius = min(CAR_WIDTH, CAR_HEIGHT) / 2
@@ -165,7 +193,17 @@ class GameModel:
                 other_car.vy += impulse * normal_y
                  
     def checkpoint_valid(self, car: Car) -> bool:
-        """Valide un seul des deux checkpoints si on a un checkpoint ligne/colonne."""
+        """Valide un seul des deux checkpoints si on a un checkpoint ligne/colonne.
+        Parameters
+        ----------
+        car : Car
+            Instance de la voiture dont on contrôle les checkpoints validés.
+
+        Returns
+        -------
+        bool
+            True si l'ensemble des checkpoints du circuit ont été franchis, False sinon.
+        """
         i = 0
         while i < len(self.checkpoints_list):
             current = self.checkpoints_list[i]

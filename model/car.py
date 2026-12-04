@@ -48,7 +48,16 @@ class Car:
         self.angle += 3
 
     def update_position(self,tile_friction: float = 0.9, tile_slowdown: float = 0.98) -> None: 
-        """Met à jour la position de la voiture selon sa vitesse et son angle, applique les frottement."""
+        """Met à jour la position de la voiture selon sa vitesse, son angle et les frottements du sol.
+
+        Parameters
+        ----------
+        tile_friction : float, optional
+            Coefficient d'adhérence latérale de la tuile sous la voiture.
+        tile_slowdown : float, optional
+            Coefficient de décélération longitudinale de la tuile sous la voiture.
+        """
+
         rad = math.radians(self.angle - 90) 
 
         # Frottement réalistes / le signe - présent car l'axe y est orienté vers le bas dans pygame
@@ -111,16 +120,33 @@ class Car:
         return rotated, rect
 
     def respawn(self, x: int,y: int) -> None:
-        """La fonction téléporte la voiture aux coordonnées x et y""" 
+        """Téléporte la voiture au centre de la case donnée et annule sa vitesse.
+
+        Parameters
+        ----------
+        x : int
+            Indice de colonne cible sur la grille.
+        y : int
+            Indice de ligne cible sur la grille.
+        """
         self.x, self.y = x*TILE_SIZE + TILE_SIZE//2, y*TILE_SIZE + TILE_SIZE//2
         self.vx, self.vy = 0.0, 0.0    
 
     def get_hitbox(self) -> list[tuple[float,float]] :
+        """Calcule les coordonnées des quatre coins orientés de la voiture.
+
+        Returns
+        -------
+        list[tuple[float, float]]
+            Liste des positions (x, y) des quatre coins de la hitbox.
+        """
         rad = math.radians(self.angle)
         w, h = CAR_WIDTH/2, CAR_HEIGHT/2
         corners = []
         gaps = [(-w,-h), (w,-h), (w,h), (-w,h)] # on récupère les coordonnées
 
+
+        #Coins de la voiture en fonction de la rotation
         for x, y in gaps:
             rot_x = self.x + (x*math.cos(rad) - y*math.sin(rad))
             rot_y = self.y + (x*math.sin(rad) + y*math.cos(rad))

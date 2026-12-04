@@ -13,6 +13,18 @@ class Tile:
         self.color = color
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
+        """Génère ou retourne depuis le cache la surface graphique de la tuile.
+
+        Parameters
+        ----------
+        tile_size : int, optional
+            Taille en pixels d'un côté de la tuile carrée.
+
+        Returns
+        -------
+        pygame.Surface
+            Surface Pygame représentant la tuile avec sa bordure.
+        """
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
         surface = pygame.Surface((tile_size, tile_size))
