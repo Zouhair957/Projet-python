@@ -24,19 +24,9 @@ class InputHandler:
     """Lit l'état du clavier pour les deux joueurs."""
 
     def get_inputs(self, mapping) -> dict:
-        """Retourne les actions actives pour un joueur donné.
+        """Parcourt les touches associées à un joueur pour déterminer lesquelles sont actuellement enfoncées et 
+            renvoie les actions correspondantes sous forme de dictionnaire."""
 
-        Parameters
-        ---------
-        mapping : dict[int, str]
-            Association entre touches Pygame et noms d'actions.
-
-        Returns
-        ---------
-
-        dict[str, bool]
-            Dictionnaire indiquant pour chaque action si elle est active.
-        """
         keys = pygame.key.get_pressed()
         # Initialise toutes les actions du joueur à False par défaut
         p = {action: False for action in mapping.values()}

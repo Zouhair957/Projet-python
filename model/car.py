@@ -48,15 +48,7 @@ class Car:
         self.angle += 3
 
     def update_position(self,tile_friction: float = 0.9, tile_slowdown: float = 0.98) -> None: 
-        """Met à jour la position de la voiture selon sa vitesse, son angle et les frottements du sol.
-
-        Parameters
-        ----------
-        tile_friction : float, optional
-            Coefficient d'adhérence latérale de la tuile sous la voiture.
-        tile_slowdown : float, optional
-            Coefficient de décélération longitudinale de la tuile sous la voiture.
-        """
+        """Met à jour la position et la vitesse de la voiture en tenant compte du terrain et de sa direction."""
 
         rad = math.radians(self.angle - 90) 
 
@@ -74,6 +66,7 @@ class Car:
         forward_speed *= tile_slowdown # ralentissement progressif naturel si on accélère pas
 
         # Update du vecteur vitesse et de la position
+        # Recompose les deux composantes pour retrouver les vitesses horizontale et verticale.
         self.vx = math.cos(rad) * forward_speed - math.sin(rad) * lateral_speed # on est auto ralenti par la direction opposé
         self.vy = math.sin(rad) * forward_speed + math.cos(rad) * lateral_speed # same
 
@@ -87,12 +80,7 @@ class Car:
         self.y += self.vy
 
     def build_sprite(self) -> pygame.Surface:
-        """Construit l'image de base de la voiture. 
-        Returns 
-        ------- 
-        pygame.Surface 
-            La surface Pygame représentant la voiture. 
-        """
+        """Dessine l'apparence de la voiture avec sa couleur et son pare-brise."""
 
         # Surface transparente aux dimensions de la voiture
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
@@ -108,38 +96,21 @@ class Car:
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
 
-        """Fait pivoter l'image de la voiture selon son angle.
+        """Tourne l'image de la voiture selon son angle et calcule son emplacement à l'écran."""
 
-        Returns 
-        -------
-        tuple[pygame.Surface, pygame.Rect] 
-            L'image tournée et son rectangle centré sur la voiture. 
-        """
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
 
     def respawn(self, x: int,y: int) -> None:
-        """Téléporte la voiture au centre de la case donnée et annule sa vitesse.
+        """Replace la voiture au centre de la case indiquée et remet sa vitesse à zéro."""
 
-        Parameters
-        ----------
-        x : int
-            Indice de colonne cible sur la grille.
-        y : int
-            Indice de ligne cible sur la grille.
-        """
         self.x, self.y = x*TILE_SIZE + TILE_SIZE//2, y*TILE_SIZE + TILE_SIZE//2
         self.vx, self.vy = 0.0, 0.0    
 
     def get_hitbox(self) -> list[tuple[float,float]] :
-        """Calcule les coordonnées des quatre coins orientés de la voiture.
+        """Calcule les coordonnées des quatre coins de la voiture en tenant compte de sa rotation."""
 
-        Returns
-        -------
-        list[tuple[float, float]]
-            Liste des positions (x, y) des quatre coins de la hitbox.
-        """
         rad = math.radians(self.angle)
         w, h = CAR_WIDTH/2, CAR_HEIGHT/2
         corners = []
@@ -148,6 +119,7 @@ class Car:
 
         #Coins de la voiture en fonction de la rotation
         for x, y in gaps:
+            # Applique une rotation aux coordonnées de chaque coin autour du centre de la voiture.
             rot_x = self.x + (x*math.cos(rad) - y*math.sin(rad))
             rot_y = self.y + (x*math.sin(rad) + y*math.cos(rad))
             corners.append((rot_x, rot_y))

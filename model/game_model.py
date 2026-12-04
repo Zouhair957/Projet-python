@@ -25,13 +25,8 @@ class GameModel:
 
 
     def load_circuit(self, choice: int) -> None:
-        """Charge un circuit depuis le fichier JSON selon son identifiant.
-
-        Parameters
-        ----------
-        choice : int
-            Identifiant numérique du circuit à charger.
-        """
+        """Charge le circuit choisi à partir du fichier JSON et récupère ses différents éléments."""
+        
         with open("circuits.json","r",encoding="utf-8") as fichier:
             donnees = json.load(fichier)
         for data in donnees:
@@ -94,18 +89,7 @@ class GameModel:
         self.check_car_collisions()
 
     def check_position(self, car: Car) -> bool:
-        """Vérifie si la voiture se trouve sur une case déclenchant un effet spécial.
-
-        Parameters
-        ----------
-        car : Car
-            Instance de la voiture à tester.
-
-        Returns
-        -------
-        bool
-            True si la case est du vide, un checkpoint, un boost ou la ligne d'arrivée, False sinon.
-        """
+        """Vérifie si la voiture se trouve sur une case spéciale du circuit."""
         if self.circuit is None:
             return False
         
@@ -116,13 +100,7 @@ class GameModel:
         return (x, y) in self.checkpoints or (x, y) in self.boosts or (x, y) in self.finish_lines
     
     def check_border_collisions(self, car: Car) -> None:
-        """Empêche la voiture de sortir des limites de la fenêtre et applique un rebond.
-
-        Parameters
-        ----------
-        car : Car
-            Instance de la voiture dont on vérifie les collisions avec les bords.
-        """
+        """Empêche la voiture de sortir des limites de la fenêtre et applique un rebond si nécessaire."""
         if self.circuit is None:
             return 
 
@@ -193,17 +171,7 @@ class GameModel:
                 other_car.vy += impulse * normal_y
                  
     def checkpoint_valid(self, car: Car) -> bool:
-        """Valide un seul des deux checkpoints si on a un checkpoint ligne/colonne.
-        Parameters
-        ----------
-        car : Car
-            Instance de la voiture dont on contrôle les checkpoints validés.
-
-        Returns
-        -------
-        bool
-            True si l'ensemble des checkpoints du circuit ont été franchis, False sinon.
-        """
+        """Vérifie que la voiture a franchi les checkpoints nécessaires pour valider son tour."""
         i = 0
         while i < len(self.checkpoints_list):
             current = self.checkpoints_list[i]
