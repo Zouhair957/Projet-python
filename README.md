@@ -76,9 +76,10 @@ Les deux joueurs utilisent le même clavier pour contrôler leur voiture.
 
 ## Utilisation de l'intelligence artificielle
 
-Des outils d'intelligence artificielle ont été utilisés ponctuellement comme aide au cours du développement, notamment pour clarifier certaines notions, explorer des pistes de résolution de problèmes et améliorer la rédaction de la documentation.
+Des outils d'intelligence artificielle ont été utilisés ponctuellement comme aide au cours du développement, notamment pour clarifier certaines notions, explorer des pistes de résolution de problèmes, améliorer la rédaction de la documentation ainsi que la lecture et l'aide a la rédaction des documentations pygame.
 
 Les choix techniques, le développement et l'intégration des différentes fonctionnalités ont été réalisés dans le cadre du travail du groupe. Les suggestions proposées par ces outils ont servi de support et ont été adaptées aux besoins du projet.
+Nous avons utilisé l'IA Gemini, uniquement.
 
 ## Technologies utilisées
 
